@@ -1,9 +1,26 @@
 const LUMENS_TO_SPEND = "9000";
 const LEDGER_SECONDS = 4;
 const GRACE_SECONDS = 30 * 86_400;
+const PAUSES = [500, 1_000, 2_000, 4_000];
 
 /** The contract said no, with a reason a person can read. */
 export class Refusal extends Error {}
+
+/**
+ * Does `work` again when the network stumbles, a little later each time. A refusal is an
+ * answer, so it is never asked twice.
+ */
+async function insist(work, pauses) {
+  for (const pause of pauses) {
+    try {
+      return await work();
+    } catch (error) {
+      if (error instanceof Refusal) throw error;
+      await new Promise((resolve) => setTimeout(resolve, pause));
+    }
+  }
+  return work();
+}
 
 /**
  * Everything the page and the scripts do on the network.
@@ -11,13 +28,18 @@ export class Refusal extends Error {}
  * `sdk` is @stellar/stellar-sdk, `network` is web/network.json and `wasm` is the contract,
  * which carries the description of its own interface.
  */
-export async function connect(sdk, network, wasm) {
+export async function connect(sdk, network, wasm, pauses = PAUSES) {
   const { Asset, Keypair, Operation, TransactionBuilder, contract, rpc } = sdk;
   const { passphrase } = network;
   const server = new rpc.Server(network.rpc);
+  const { httpClient } = server;
+  const post = httpClient.post.bind(httpClient);
+  // This also covers sending, because the network takes a signed transaction only once.
+  httpClient.post = (...request) => insist(() => post(...request), pauses);
   const dollar = new Asset(network.dollar.code, network.dollar.issuer);
   const options = {
     contractId: network.contract,
+    server,
     rpcUrl: network.rpc,
     networkPassphrase: passphrase,
   };
@@ -32,22 +54,20 @@ export async function connect(sdk, network, wasm) {
       publicKey: person.address,
       ...contract.basicNodeSigner(Keypair.fromSecret(person.secret), passphrase),
     });
-    const attempt = async () => {
+    // The feed publishes every five minutes. A call that was simulated just before a new
+    // rate and sent just after it fails, and works the second time.
+    return insist(async () => {
       const call = await client[method](args);
       unwrap(call.result);
       const sent = await call.signAndSend();
       return { result: unwrap(sent.result), hash: sent.sendTransactionResponse.hash };
-    };
-    // The feed publishes every five minutes. A call that was simulated just before a new
-    // rate and sent just after it fails, and works the second time.
-    return attempt().catch((error) => {
-      if (error instanceof Refusal) throw error;
-      return attempt();
-    });
+    }, pauses);
   }
 
   async function submit(person, operations) {
-    const builder = new TransactionBuilder(await server.getAccount(person.address), {
+    // A new account can take a moment to show up.
+    const account = await insist(() => server.getAccount(person.address), pauses);
+    const builder = new TransactionBuilder(account, {
       fee: "10000",
       networkPassphrase: passphrase,
     });
@@ -69,8 +89,12 @@ export async function connect(sdk, network, wasm) {
     async openAccount(units = 0n) {
       const pair = Keypair.random();
       const person = { address: pair.publicKey(), secret: pair.secret() };
-      const response = await fetch(`${network.friendbot}?addr=${person.address}`);
-      if (!response.ok) throw new Error("The test faucet is busy. Try again in a moment.");
+      await insist(async () => {
+        const { status } = await fetch(`${network.friendbot}?addr=${person.address}`);
+        // The faucet answers 400 when an earlier try did open the account.
+        if (![200, 400].includes(status))
+          throw new Error("The test faucet is busy. Try again in a moment.");
+      }, pauses);
       const operations = [Operation.changeTrust({ asset: dollar })];
       if (units > 0n) {
         operations.push(
