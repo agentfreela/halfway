@@ -4,7 +4,7 @@ import { amount, dollars, fromDollars } from "./money.js";
 import { place, reachOf, story } from "./scale.js";
 import { STEPS, canCancel, greeting, nextStep, stepsDone } from "./steps.js";
 
-const ROOM_FOR_SHARE = 84;
+const GAP = 10;
 const PAY_LABEL = {
   today: "is what the shop pays today",
   supposed: "is what the shop would pay",
@@ -21,6 +21,13 @@ function element(tag, text, properties = {}) {
   return Object.assign(document.createElement(tag), { textContent: text }, properties);
 }
 
+/** Whether the share of one side runs into the price beside it. */
+function touches(side) {
+  const share = $(`share-${side}`).getBoundingClientRect();
+  const price = $("scale").querySelector(`.end-${side}`).getBoundingClientRect();
+  return share.left < price.right + GAP && price.left < share.right + GAP;
+}
+
 /** `tried` is the rate somebody is trying by dragging the dot, if any. */
 export function drawScale(deal, { rate, tried }) {
   const { receipt } = deal;
@@ -35,10 +42,7 @@ export function drawScale(deal, { rate, tried }) {
   for (const [mark, spot] of Object.entries(marks)) {
     scale.style.setProperty(`--${mark}`, `${(spot * 100).toFixed(3)}%`);
   }
-  const share = (units, width) => {
-    const roomy = Math.abs(width) * scale.clientWidth > ROOM_FOR_SHARE;
-    return roomy ? dollars(units < 0n ? -units : units) : "";
-  };
+  const share = (units) => dollars(units < 0n ? -units : units);
   const { least, most } = bounds(deal.tokenPrice, deal.limitBps);
 
   const { one, many } = wordsFor(deal.home);
@@ -49,8 +53,9 @@ export function drawScale(deal, { rate, tried }) {
   setText("home-worth", dollars(quote.homeWorth));
   setText("home-label", `the workshop's ${deal.home} ${amount(deal.homePrice)}`);
   setText("shop-price", dollars(deal.tokenPrice));
-  setText("share-workshop", share(quote.amount - quote.homeWorth, marks.pay - marks.home));
-  setText("share-shop", share(deal.tokenPrice - quote.amount, 0.5 - marks.pay));
+  setText("share-workshop", share(quote.amount - quote.homeWorth));
+  setText("share-shop", share(deal.tokenPrice - quote.amount));
+  scale.classList.toggle("crowded", ["workshop", "shop"].some(touches));
   setText("limit", `Never under ${dollars(least)} or over ${dollars(most)}`);
   setText("story", story(deal, shown, many, moment));
 

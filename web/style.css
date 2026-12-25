@@ -103,7 +103,6 @@ h1 span {
 /* The scale. Its marks are placed by app.js through --home, --pay, --least and --most. */
 
 .scale {
-  --label: min(15rem, 46%);
   position: relative;
   margin-inline: calc(var(--dot) / 2);
 }
@@ -279,7 +278,7 @@ h1 span {
 }
 
 .end {
-  width: var(--label);
+  min-width: max-content;
   line-height: 1.35;
 }
 
@@ -295,8 +294,10 @@ h1 span {
   font-size: 0.9375rem;
 }
 
+/* From the edge of the page up to the dot, or as wide as the words when that is not enough. */
 .end-workshop {
-  left: max(0%, min(var(--home) + 13px, 50% - 26px) - var(--label));
+  left: calc(var(--dot) / -2);
+  width: calc(min(var(--home) + 13px, 50% - 26px) + var(--dot) / 2);
   text-align: right;
 }
 
@@ -305,12 +306,15 @@ h1 span {
 }
 
 .scale[data-side="above"] .end-workshop {
-  left: min(max(var(--home) - 13px, 50% + 26px), 100% - var(--label));
+  right: calc(var(--dot) / -2);
+  left: auto;
+  width: calc(100% - max(var(--home) - 13px, 50% + 26px) + var(--dot) / 2);
   text-align: left;
 }
 
 .scale[data-side="above"] .end-shop {
-  left: calc(50% - var(--label) + 13px);
+  right: calc(50% - 13px);
+  left: auto;
   text-align: right;
 }
 
@@ -320,6 +324,10 @@ h1 span {
   line-height: 1.85rem;
   white-space: nowrap;
   transform: translateX(-50%);
+}
+
+.crowded .share {
+  visibility: hidden;
 }
 
 .share-workshop {
@@ -690,8 +698,13 @@ footer {
   font-size: 0.9375rem;
 }
 
+@media (max-width: 72rem) {
+  .run {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 60rem) {
-  .run,
   .odds,
   .never {
     grid-template-columns: 1fr;
@@ -724,14 +737,16 @@ footer {
     height: 6.5rem;
   }
 
+  .scale[data-side] .end {
+    width: 46%;
+    min-width: 0;
+  }
+
   .end-workshop {
-    left: calc(var(--dot) / -2);
     text-align: left;
   }
 
   .scale[data-side="above"] .end-workshop {
-    left: auto;
-    right: calc(var(--dot) / -2);
     text-align: right;
   }
 
