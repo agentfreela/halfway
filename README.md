@@ -76,7 +76,7 @@ The contract has no owner, no fee and no upgrade, and it never holds anybody's m
 - The page opens throwaway accounts and keeps their keys in the browser, in place of a wallet. That is fine for test money and for nothing else.
 - Because no money is locked, a payment can fail. If the shop's account is short on payday, the invoice stays as it is and anybody can try again.
 - The rate is the market rate. A bank or an exchange house pays the workshop a little less for its dollars.
-- The test feed has eight currencies, and the page offers the seven that the European Central Bank also publishes. The feed on the main network has 24, among them the Nigerian naira, the Kenyan shilling, the Philippine peso, the Indian rupee and the Turkish lira. Moving there takes a deploy with two other addresses, one for the dollar and one for the feed.
+- The test feed has eight currencies, and the page offers the seven that the European Central Bank also publishes. The feed on the main network has 23, among them the Nigerian naira, the Kenyan shilling, the Philippine peso, the Indian rupee and the Turkish lira. Moving there takes a deploy with two other addresses, one for the dollar and one for the feed.
 
 ## License
 
