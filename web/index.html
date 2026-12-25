@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Halfway, an invoice with two prices</title>
+    <meta
+      name="description"
+      content="You think in pesos and your client thinks in dollars. Write both prices on the invoice, and on payday the contract reads the exchange rate and charges halfway between them."
+    />
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/halfway-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="./"><img src="mark.svg" alt="" width="30" height="30" />Halfway</a>
+      <nav>
+        <a data-link="contract">Contract</a>
+        <a data-link="source">Source code</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1><span>An invoice with two prices.</span> <span>It pays the middle.</span></h1>
+        <p>
+          A workshop in Oaxaca thinks in pesos. Its client in Chicago thinks in dollars. They write
+          both prices on the invoice, and on payday the contract reads the exchange rate and charges
+          halfway between them.
+        </p>
+      </section>
+
+      <section class="scale" id="scale" aria-label="The two prices and the middle">
+        <p class="pay"><strong id="pay"></strong><span id="pay-label"></span></p>
+        <div class="track">
+          <span class="way way-weaker" id="weaker"></span>
+          <span class="way way-stronger" id="stronger"></span>
+          <i class="needle"></i>
+          <i class="half half-workshop"></i>
+          <i class="half half-shop"></i>
+          <i class="anchor"></i>
+          <input
+            type="range"
+            id="worth"
+            min="0"
+            max="1000"
+            aria-label="What the workshop's price is worth in dollars"
+          />
+        </div>
+        <div class="marks">
+          <p class="end end-workshop">
+            <strong id="home-worth"></strong><span id="home-label"></span>
+          </p>
+          <p class="share share-workshop" id="share-workshop"></p>
+          <p class="share share-shop" id="share-shop"></p>
+          <p class="end end-shop"><strong id="shop-price"></strong><span>the shop's price</span></p>
+        </div>
+        <p class="limit"><span id="limit"></span></p>
+      </section>
+
+      <div class="story">
+        <p id="story"></p>
+        <p class="hint" id="hint">
+          <span id="drag">Drag the orange dot to try another rate.</span>
+          <button type="button" class="quiet" id="today" hidden>Back to today's rate</button>
+        </p>
+      </div>
+
+      <section class="run" aria-labelledby="run-title">
+        <div class="lead">
+          <h2 id="run-title"></h2>
+          <p id="run-text"></p>
+        </div>
+
+        <form class="sheet" id="sheet" autocomplete="off" novalidate>
+          <fieldset id="fields">
+            <legend id="number">New invoice</legend>
+            <div class="field wide">
+              <label for="note">What it is for</label>
+              <input id="note" name="note" maxlength="80" />
+            </div>
+            <div class="field">
+              <label class="who who-workshop" for="home-price">The workshop's price</label>
+              <span class="money">
+                <select id="home" name="home" aria-label="The workshop's currency"></select>
+                <input id="home-price" name="homePrice" inputmode="decimal" />
+              </span>
+              <button type="button" class="quiet" id="match">Set it to today's rate</button>
+            </div>
+            <div class="field">
+              <label class="who who-shop" for="token-price">The shop's price</label>
+              <span class="money">
+                <span>USD</span>
+                <input id="token-price" name="tokenPrice" inputmode="decimal" />
+              </span>
+            </div>
+            <div class="field">
+              <label for="limit-bps">Limit</label>
+              <select id="limit-bps" name="limitBps"></select>
+            </div>
+            <div class="field">
+              <label for="due">Due</label>
+              <input id="due" name="due" type="date" />
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="path">
+          <ol class="steps" id="steps">
+            <li data-step="write">
+              <h3 class="who who-workshop">The workshop writes it</h3>
+              <p>Both prices and the limit go on the ledger. Nobody can edit them after that.</p>
+              <div class="action"></div>
+            </li>
+            <li data-step="accept">
+              <h3 class="who who-shop">The shop accepts it, once</h3>
+              <p id="accept-text"></p>
+              <div class="action"></div>
+            </li>
+            <li data-step="pay">
+              <h3 class="who who-both">Anybody presses pay</h3>
+              <p id="pay-text"></p>
+              <div class="action"></div>
+            </li>
+          </ol>
+          <p class="spoken" id="said" role="status"></p>
+          <p class="problem" id="problem" role="alert"></p>
+          <p class="after">
+            <button type="button" class="quiet" id="copy" hidden>
+              Copy the link for your client
+            </button>
+            <button type="button" class="quiet" id="cancel" hidden>Cancel this invoice</button>
+            <a class="quiet" id="another" href="./" hidden>Write another one</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="odds" aria-labelledby="odds-title">
+        <div class="lead">
+          <h2 id="odds-title">Two months is a long time for a rate</h2>
+          <p>
+            Potters, illustrators, furniture makers. They quote a client abroad, deliver in two
+            months and get paid at a rate nobody chose.
+          </p>
+          <p>
+            An invoice in dollars leaves all of that to whoever made the thing. An invoice in pesos
+            leaves it to whoever bought it. Halfway is for two people who would rather split it.
+          </p>
+        </div>
+        <figure>
+          <figcaption id="odds-caption"></figcaption>
+          <table id="bars" aria-labelledby="odds-caption"></table>
+          <p class="source" id="odds-source"></p>
+        </figure>
+      </section>
+
+      <section class="never" aria-labelledby="never-title">
+        <h2 id="never-title">What the contract will not do</h2>
+        <dl>
+          <div>
+            <dt>Hold your money</dt>
+            <dd>Dollars go straight from the shop's account to the workshop's, in one transfer.</dd>
+          </div>
+          <div>
+            <dt>Take more than agreed</dt>
+            <dd>The shop signs for one payment, to one address, up to the limit.</dd>
+          </div>
+          <div>
+            <dt>Believe a single reading</dt>
+            <dd>
+              It averages the last hour of the rate feed. If the feed goes quiet, the invoice waits.
+            </dd>
+          </div>
+          <div>
+            <dt>Answer to us</dt>
+            <dd>It has no owner and no fee, and nobody can change its code.</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Contract <a data-link="contract" id="contract-id"></a> on the Stellar test network. Test
+        dollars are worth nothing.
+      </p>
+      <p>Made by wyy agency</p>
+    </footer>
+  </body>
+</html>

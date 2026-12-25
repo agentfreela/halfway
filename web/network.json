@@ -1,0 +1,14 @@
+{
+  "name": "Stellar test network",
+  "passphrase": "Test SDF Network ; September 2015",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "friendbot": "https://friendbot.stellar.org",
+  "explorer": "https://stellar.expert/explorer/testnet",
+  "contract": "CBY6POXX53HW4LXJ72TYZBLAFNVIMMP6PZ7SDUKKLG7WQQGOCSW6EGPB",
+  "feed": "CCSSOHTBL3LEWUCBBEB5NJFC2OKFRC74OWEIJIZLRJBGAAU4VMU5NV4W",
+  "dollar": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+  },
+  "source": "https://gitlab.com/wyyagency/halfway"
+}
