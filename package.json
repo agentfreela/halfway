@@ -1,0 +1,24 @@
+{
+  "name": "halfway",
+  "version": "1.0.0",
+  "description": "An invoice with two prices. The contract reads the exchange rate on payday and charges the middle.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:contract": "cargo test --manifest-path contract/Cargo.toml",
+    "demo": "node scripts/demo.mjs",
+    "verify": "node scripts/verify.mjs",
+    "build:contract": "stellar contract build --manifest-path contract/Cargo.toml --out-dir web",
+    "deploy": "node scripts/deploy.mjs",
+    "rates": "node scripts/rates.mjs"
+  },
+  "prettier": {
+    "printWidth": 100
+  }
+}
