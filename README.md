@@ -1,5 +1,7 @@
 # Halfway
 
+[![test](https://github.com/agentfreela/halfway/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/agentfreela/halfway/actions/workflows/test.yml)
+
 An invoice with two prices. It pays the middle.
 
 ![An invoice of 26,548.35 pesos or 1,500 dollars. The pesos are worth 1,331.65 dollars today, so the shop pays 1,415.83, halfway between the two.](docs/halfway.png)
@@ -19,7 +21,7 @@ Potters, illustrators, furniture makers and other small exporters who deliver we
 You need [Node](https://nodejs.org) 20 or newer. There is nothing to install or build, and there are no environment variables.
 
 ```sh
-git clone https://gitlab.com/wyyagency/halfway.git
+git clone https://github.com/agentfreela/halfway.git
 cd halfway
 npm start
 ```
